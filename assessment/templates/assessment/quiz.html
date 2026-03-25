@@ -1,0 +1,195 @@
+{% extends 'assessment/base.html' %}
+
+{% block title %}ทำแบบทดสอบ - URU Matchmaker{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto pb-10">
+    
+    <div class="flex items-center justify-between mb-6">
+        <a href="{% url 'home' %}" class="flex items-center text-gray-500 hover:text-uru font-medium transition group">
+            <svg class="w-5 h-5 mr-1 transform group-hover:-translate-x-1 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            กลับหน้าหลัก
+        </a>
+        <span class="text-sm font-bold text-uru bg-uru-light/20 px-4 py-1.5 rounded-full" id="page-indicator">
+            หน้า 1 / ?
+        </span>
+    </div>
+
+    <div class="w-full bg-gray-200 rounded-full h-2 mb-8 overflow-hidden">
+      <div id="progress-bar" class="bg-uru h-2 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+    </div>
+
+    <div class="text-center mb-8">
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">ค้นหาตัวตนของคุณ 🎯</h1>
+        <p class="text-gray-600">ให้คะแนนความชอบและความถนัดของคุณในแต่ละข้อ</p>
+    </div>
+
+    <form method="POST" action="" class="space-y-6" id="quizForm">
+        {% csrf_token %}
+        
+        <div id="questions-wrapper">
+            {% for question in questions %}
+            <div class="question-card hidden opacity-0 transition-all duration-500 transform translate-y-4 bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-8 hover:shadow-md mb-6" data-index="{{ forloop.counter0 }}">
+                <h3 class="text-base sm:text-lg font-medium text-gray-800 mb-6 flex items-start">
+                    <span class="bg-uru text-white px-3 py-1 rounded-full text-sm mr-3 mt-0.5 shrink-0 shadow-sm">ข้อ {{ forloop.counter }}</span>
+                    <span class="leading-relaxed">{{ question.text }}</span>
+                </h3>
+                
+                <div class="flex justify-between items-center mt-2 bg-gray-50/80 p-3 sm:p-5 rounded-xl border border-gray-100">
+                    <span class="text-xs sm:text-sm text-gray-500 font-medium whitespace-nowrap">ไม่ชอบเลย</span>
+                    <div class="flex gap-2 sm:gap-4 mx-2">
+                        {% for i in "12345" %}
+                        <label class="cursor-pointer relative">
+                            <input type="radio" name="q_{{ question.id }}" value="{{ i }}" class="peer sr-only">
+                            <div class="w-9 h-9 sm:w-12 sm:h-12 flex items-center justify-center rounded-full border-2 border-gray-300 text-gray-400 font-medium text-sm sm:text-base hover:bg-gray-200 transition-all duration-200
+                                {% if i == '1' %}peer-checked:bg-red-500 peer-checked:text-white peer-checked:border-red-500 peer-checked:scale-110 peer-checked:shadow-md
+                                {% elif i == '2' %}peer-checked:bg-orange-400 peer-checked:text-white peer-checked:border-orange-400 peer-checked:scale-110 peer-checked:shadow-md
+                                {% elif i == '3' %}peer-checked:bg-yellow-400 peer-checked:text-white peer-checked:border-yellow-400 peer-checked:scale-110 peer-checked:shadow-md
+                                {% elif i == '4' %}peer-checked:bg-green-400 peer-checked:text-white peer-checked:border-green-400 peer-checked:scale-110 peer-checked:shadow-md
+                                {% elif i == '5' %}peer-checked:bg-uru peer-checked:text-white peer-checked:border-uru peer-checked:scale-110 peer-checked:shadow-md{% endif %}
+                            ">{{ i }}</div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <span class="text-xs sm:text-sm text-gray-500 font-medium whitespace-nowrap">ชอบมาก</span>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center p-10 bg-white rounded-xl border-2 border-dashed border-gray-300">
+                <p class="text-gray-500 text-lg">ยังไม่มีข้อมูลคำถามในระบบ</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if questions %}
+        <div class="mt-8 pt-6 border-t border-gray-200 flex justify-between items-center sticky bottom-4 z-10 bg-white/80 backdrop-blur-md p-4 rounded-2xl shadow-sm">
+            
+            <button type="button" id="prevBtn" class="hidden px-6 py-3 rounded-full font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition flex items-center">
+                <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                ย้อนกลับ
+            </button>
+            
+            <button type="button" id="nextBtn" class="px-8 py-3 rounded-full font-bold text-white bg-gray-900 hover:bg-black transition ml-auto shadow-md flex items-center transform hover:scale-105">
+                ถัดไป
+                <svg class="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+            </button>
+            
+            <button type="submit" id="submitBtn" class="hidden px-8 py-3 rounded-full font-bold text-white bg-uru hover:bg-uru-dark transition ml-auto shadow-lg transform hover:-translate-y-1 hover:scale-105 flex items-center animate-pulse hover:animate-none">
+                ดูผลลัพธ์คณะที่ใช่เลย! ✨
+            </button>
+            
+        </div>
+        {% endif %}
+
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const cards = document.querySelectorAll('.question-card');
+        if (cards.length === 0) return;
+
+        // ตั้งค่า: กำหนดให้แสดงกี่ข้อต่อ 1 หน้า (แนะนำ 4 ข้อกำลังดีครับ)
+        const itemsPerPage = 4; 
+        const totalPages = Math.ceil(cards.length / itemsPerPage);
+        let currentPage = 1;
+
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const pageIndicator = document.getElementById('page-indicator');
+        const progressBar = document.getElementById('progress-bar');
+
+        function showPage(page) {
+            const start = (page - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+
+            cards.forEach((card, index) => {
+                if (index >= start && index < end) {
+                    card.classList.remove('hidden');
+                    // หน่วงเวลาเล็กน้อยเพื่อให้ Animation ทยอยเฟดอินขึ้นมาอย่างสวยงาม
+                    setTimeout(() => {
+                        card.classList.remove('opacity-0', 'translate-y-4');
+                    }, (index % itemsPerPage) * 50); 
+                } else {
+                    card.classList.add('hidden', 'opacity-0', 'translate-y-4');
+                }
+            });
+
+            // อัปเดตสถานะหน้าและ Progress bar
+            pageIndicator.textContent = `หน้า ${page} / ${totalPages}`;
+            progressBar.style.width = `${(page / totalPages) * 100}%`;
+
+            // ซ่อน/แสดงปุ่มให้สอดคล้องกับหน้าปัจจุบัน
+            prevBtn.classList.toggle('hidden', page === 1);
+
+            if (page === totalPages) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+            
+            // เลื่อนหน้าจอกลับไปด้านบนสุดแบบสมูท
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ฟังก์ชันตรวจสอบว่าเด็กตอบครบทุกข้อในหน้านี้หรือยัง
+        function validateCurrentPage() {
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            let isValid = true;
+
+            for (let i = start; i < end; i++) {
+                if (cards[i]) {
+                    const radios = cards[i].querySelectorAll('input[type="radio"]');
+                    const isAnswered = Array.from(radios).some(radio => radio.checked);
+                    
+                    if (!isAnswered) {
+                        isValid = false;
+                        // แจ้งเตือนด้วยการกระพริบกรอบสีแดงในข้อที่ลืมตอบ
+                        cards[i].classList.add('border-red-400', 'bg-red-50');
+                        setTimeout(() => {
+                            cards[i].classList.remove('border-red-400', 'bg-red-50');
+                        }, 1500);
+                    }
+                }
+            }
+            
+            if(!isValid) {
+                alert('กรุณาตอบคำถามให้ครบทุกข้อในหน้านี้ก่อนไปต่อนะครับ 😊');
+            }
+            return isValid;
+        }
+
+        // กดปุ่มถัดไป
+        nextBtn.addEventListener('click', () => {
+            if (validateCurrentPage() && currentPage < totalPages) {
+                currentPage++;
+                showPage(currentPage);
+            }
+        });
+
+        // กดปุ่มย้อนกลับ
+        prevBtn.addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                showPage(currentPage);
+            }
+        });
+
+        // ดักจับตอนกดส่งฟอร์ม (Submit) ต้องเช็กหน้าสุดท้ายด้วย
+        document.getElementById('quizForm').addEventListener('submit', (e) => {
+            if (!validateCurrentPage()) {
+                e.preventDefault(); // เบรกไม่ให้ส่งฟอร์มถ้าตอบไม่ครบ
+            }
+        });
+
+        // เริ่มต้นแสดงหน้าแรก
+        showPage(1);
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ค้นหาตัวตน - มหาวิทยาลัยราชภัฏอุตรดิตถ์{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        uru: {
+                            light: '#4ade80',
+                            DEFAULT: '#16a34a', // สีเขียวหลัก
+                            dark: '#15803d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Prompt', sans-serif; background-color: #f3f4f6; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <nav class="bg-white shadow-md border-b-4 border-uru">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="/" class="flex-shrink-0 flex items-center gap-2">
+                        <div class="w-10 h-10 bg-uru rounded-full flex items-center justify-center text-white font-bold text-xl">U</div>
+                        <span class="font-bold text-xl text-gray-800 hidden sm:block">URU Matchmaker</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow container mx-auto px-4 py-8">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="bg-gray-800 text-white text-center py-4 mt-auto">
+        <p class="text-sm">© 2026 มหาวิทยาลัยราชภัฏอุตรดิตถ์ - ระบบค้นหาสาขาวิชาที่ใช่สำหรับคุณ</p>
+    </footer>
+
+</body>
+</html>

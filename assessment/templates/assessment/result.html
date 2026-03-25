@@ -1,0 +1,142 @@
+{% extends 'assessment/base.html' %}
+
+{% block title %}ผลลัพธ์ของคุณ - URU Matchmaker{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto pb-10">
+    
+    <div class="text-center mb-10 mt-4">
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">🎉 ผลการวิเคราะห์ตัวตนของคุณ</h1>
+        <p class="text-lg text-gray-600">นี่คือคณะและสาขาวิชาใน ม.ราชภัฏอุตรดิตถ์ ที่เหมาะสมกับศักยภาพของคุณที่สุด</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        <div class="bg-white rounded-2xl shadow-md p-6 sm:p-8 border border-gray-100">
+            <h3 class="text-xl font-bold text-gray-800 mb-6 text-center">มิติความถนัดของคุณ (RIASEC)</h3>
+            <div class="relative h-80 w-full flex justify-center">
+                <canvas id="spiderChart"></canvas>
+            </div>
+            <div class="mt-6 text-sm text-gray-600 bg-gray-50 p-4 rounded-lg border border-gray-100">
+                <p><strong>💡 วิธีอ่านกราฟ:</strong> ยิ่งกราฟพุ่งไปทางด้านไหนมาก แสดงว่าคุณมีบุคลิกภาพและความถนัดในด้านนั้นสูง ซึ่งสอดคล้องกับธรรมชาติของสาขาที่แนะนำ</p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md p-6 sm:p-8 border border-gray-100">
+            <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                🏆 Top 3 สาขาที่ใช่สำหรับคุณ
+            </h3>
+            
+            <div class="space-y-5">
+                {% for match in top_matches %}
+                <div class="bg-gray-50 p-5 rounded-xl border border-gray-200 hover:border-uru hover:shadow-md transition duration-300">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <div class="text-sm font-bold mb-1 
+                                {% if forloop.counter == 1 %}text-amber-500
+                                {% elif forloop.counter == 2 %}text-gray-500
+                                {% else %}text-orange-700{% endif %}">
+                                {% if forloop.counter == 1 %}🥇 อันดับ 1 (เหมาะสมที่สุด)
+                                {% elif forloop.counter == 2 %}🥈 อันดับ 2
+                                {% else %}🥉 อันดับ 3
+                                {% endif %}
+                            </div>
+                            <h4 class="text-lg font-bold text-gray-900">{{ match.major_name }}</h4>
+                            <p class="text-sm text-gray-500">{{ match.faculty_name }}</p>
+                        </div>
+                        <span class="bg-uru text-white text-xl font-bold px-3 py-1.5 rounded-lg shadow-sm">
+                            {{ match.percentage }}%
+                        </span>
+                    </div>
+                    
+                    <div class="w-full bg-gray-200 rounded-full h-2.5 mt-3 mb-4">
+                        <div class="bg-uru h-2.5 rounded-full transition-all duration-1000 ease-out" style="width: {{ match.percentage }}%"></div>
+                    </div>
+
+                    <button onclick="toggleReason({{ forloop.counter }})" class="text-sm text-uru font-semibold flex items-center hover:text-uru-dark transition focus:outline-none group">
+                        <svg class="w-4 h-4 mr-1.5 transform group-hover:scale-110 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        ทำไมสาขานี้ถึงเหมาะกับฉัน?
+                        <svg id="icon-{{ forloop.counter }}" class="w-4 h-4 ml-1 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+
+                    <div id="reason-{{ forloop.counter }}" class="hidden overflow-hidden transition-all duration-300 mt-3">
+                        <div class="p-4 bg-green-50/80 rounded-lg border border-green-100 text-sm text-gray-700 leading-relaxed shadow-inner">
+                            {{ match.reason|default:"จากแบบประเมินพบว่าบุคลิกภาพและความถนัดของคุณ สอดคล้องกับทักษะหลักที่จำเป็นต้องใช้ในสาขาวิชานี้ ทำให้คุณมีแนวโน้มที่จะเรียนอย่างมีความสุขและต่อยอดสู่สายอาชีพนี้ได้อย่างยอดเยี่ยมครับ" }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-gray-100 text-center">
+                <a href="{% url 'home' %}" class="inline-block text-uru font-medium hover:text-uru-dark underline underline-offset-4 transition hover:scale-105 transform">
+                    <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path></svg>
+                    กลับไปหน้าแรก / ทำแบบทดสอบอีกครั้ง
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // สคริปต์ควบคุมการกาง/หด ของกล่องเหตุผล
+    function toggleReason(id) {
+        const reasonBox = document.getElementById(`reason-${id}`);
+        const icon = document.getElementById(`icon-${id}`);
+        
+        if (reasonBox.classList.contains('hidden')) {
+            reasonBox.classList.remove('hidden');
+            icon.classList.add('rotate-180'); // หมุนลูกศรขึ้น
+        } else {
+            reasonBox.classList.add('hidden');
+            icon.classList.remove('rotate-180'); // หมุนลูกศรลง
+        }
+    }
+
+    // สคริปต์วาดกราฟใยแมงมุม (เหมือนเดิม)
+    document.addEventListener("DOMContentLoaded", function() {
+        const ctx = document.getElementById('spiderChart').getContext('2d');
+        const rawData = JSON.parse('{{ scores_json|safe }}');
+        
+        new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ['นักปฏิบัติ (R)', 'นักวิเคราะห์ (I)', 'ศิลปิน (A)', 'ผู้ช่วยเหลือ (S)', 'ผู้นำ (E)', 'ผู้จัดระบบ (C)'],
+                datasets: [{
+                    label: 'คะแนนของคุณ',
+                    data: rawData,
+                    backgroundColor: 'rgba(22, 163, 74, 0.2)',
+                    borderColor: 'rgba(22, 163, 74, 1)',
+                    pointBackgroundColor: 'rgba(22, 163, 74, 1)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgba(22, 163, 74, 1)',
+                    borderWidth: 2,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                        grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                        pointLabels: { font: { family: "'Prompt', sans-serif", size: 12 }, color: '#4b5563' },
+                        ticks: { display: false, min: 0 }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        titleFont: { family: "'Prompt', sans-serif" },
+                        bodyFont: { family: "'Prompt', sans-serif" }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}
